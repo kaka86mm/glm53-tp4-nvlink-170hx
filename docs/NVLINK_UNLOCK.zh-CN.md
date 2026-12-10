@@ -37,6 +37,9 @@
 4. 在 `kgspPopulateGspRmInitArgs` 填入 `pGspArgs->vbiosOverrideArgs.{pa, size}`，驱动卸载时自动释放。
 5. **不刷 SPI Flash、不改任何 fuse、零变砖风险、随时回滚。**
 
+> [!NOTE]
+> **补丁叠放顺序**：`patches/cmp170hx-nvlink-vbios-override.patch` 基于 **`cmpunlocker`（`615.71.09`）** 补丁栈叠加（复用了 `cmpunlocker` 提供的 `_kgspSec2PostblTimingEnabled(pGpu)` CMP 170HX `devId 0x20C2/0x2082` 判定函数）。若需独立移植到原版未打 `cmpunlocker` 的 `open-gpu-kernel-modules` 源码树，将第 58 行替换为显式 PCI Device ID（`0x20C2` / `0x2082`）判定即可。
+
 将补丁合入 `cmpunlocker` / NVIDIA `open-gpu-kernel-modules`（`615.71.09`）编译安装 `nvidia.ko` 并执行 `sudo depmod -a` 重启，4 卡 `dmesg` 将输出：
 ```text
 GPU0..3: CMP_NVLINK: VBIOS override armed ... size=0x41a00 baseLen=0x6200 nvlOff=0x5fb5 cleared=12/12 csum=0x00

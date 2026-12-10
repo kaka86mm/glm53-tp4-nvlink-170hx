@@ -35,6 +35,10 @@ def chat(prompt, max_tokens=512):
     usage = d.get("usage", {})
     return content, reasoning, combined, usage, dt
 
+ap = argparse.ArgumentParser(description="Verify M4 quality + L2 greedy determinism gates.")
+ap.add_argument("--out", default=os.environ.get("OUT_JSON", ""), help="Optional path to save JSON report.")
+args = ap.parse_args()
+
 results = {}
 
 # Gate 1: q_9_9
@@ -98,10 +102,6 @@ for name, prompt in [
     det_details[name] = {"identical": same, "sha256": ha, "chars": len(a), "ct": ua.get("completion_tokens")}
     print(f"[L2 Det] {name:8s}: identical={same} sha256={ha} chars={len(a)} ct={ua.get('completion_tokens')}", flush=True)
 results["l2_determinism"] = {"pass": det_ok, "details": det_details}
-
-ap = argparse.ArgumentParser(description="Verify M4 quality + L2 greedy determinism gates.")
-ap.add_argument("--out", default=os.environ.get("OUT_JSON", ""), help="Optional path to save JSON report.")
-args = ap.parse_args()
 
 all_pass = g1 and g2 and g3 and g4 and det_ok
 print(f"\n=== ALL GATES PASS: {all_pass} ===", flush=True)

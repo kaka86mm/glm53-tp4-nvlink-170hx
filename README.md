@@ -210,10 +210,12 @@ Optional CUDA P2P & L1 kernel unit tests:
 nvcc -O3 -arch=sm_80 benchmarks/nvlink_p2p_bench_pair.cu -o nvlink_p2p_bench_pair
 CUDA_DEVICE_ORDER=PCI_BUS_ID ./nvlink_p2p_bench_pair
 
-# Zero-spill SM80 W8A16, HiSparse v2, and MultiGroupKDA L1 unit tests (run inside container on 1 idle GPU)
-python3 benchmarks/test_w8a16_sm80_l1.py
-python3 benchmarks/test_hisparse_v2_l1.py
-python3 benchmarks/test_multigroup_kda_l1.py
+# Zero-spill SM80 W8A16, HiSparse v2, and MultiGroupKDA L1 unit tests (run against 1 idle GPU)
+IMAGE="ghcr.io/morrowmake/vllm-cmp170hx@sha256:18a2f26207568128e1d792ce923e86a74e40def1e43e492db83132cab8cdbe14"
+for t in test_w8a16_sm80_l1.py test_hisparse_v2_l1.py test_multigroup_kda_l1.py; do
+  docker run --rm --gpus '"device=0"' -v "$PWD:/repo:ro" -v "$PWD/../glm53-flash-cmp170hx-recipe/cache:/cache" \
+    --entrypoint /opt/venv/bin/python "$IMAGE" "/repo/benchmarks/$t"
+done
 ```
 
 ### 5. LiteLLM Gateway Integration

@@ -101,11 +101,11 @@
   <text x="535" y="464" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">5.58x</text>
 
   <rect x="56" y="502" width="514" height="30" rx="8" fill="#0b1325" stroke="#1e293b"/>
-  <text x="313" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12">230W Energy Roofline (~22 mJ/tok) · 19.06M Host KV (36.4x) · 50/50 NUMA Interleave</text>
+  <text x="313" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="11.3">230W Energy Roofline (~22 mJ/tok) · 19.06M Host KV (36.4x) · 50/50 NUMA Interleave</text>
 
   <!-- RIGHT PANEL: 1-User & Concurrent Decode -->
   <rect x="610" y="112" width="554" height="438" rx="14" fill="url(#cardGrad)" stroke="#263248" stroke-width="1.2"/>
-  <text x="632" y="144" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700">Interactive 1-User &amp; Concurrent Decode (tok/s · Higher is better)</text>
+  <text x="632" y="144" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="14.8" font-weight="700">Interactive 1-User &amp; Concurrent Decode (tok/s · Higher is better)</text>
 
   <!-- Row 1: 1u Struct -->
   <text x="632" y="178" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">1u Struct (JSON, 400 tok)</text>
@@ -164,5 +164,5 @@
   <text x="1110" y="478" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700">MAX=32</text>
 
   <rect x="630" y="502" width="514" height="30" rx="8" fill="#0b1325" stroke="#1e293b"/>
-  <text x="887" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12">DFlash2 accept=0.548 (len 2.93) · 1500t: 212.5 t/s · M4 4/4 + L2 3/3 + 7-Filler Spill PASS</text>
+  <text x="887" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="11.2">DFlash2 accept=0.548 (len 2.93) · 1500t: 212.5 t/s · M4 4/4 + L2 3/3 + 7-Filler Spill PASS</text>
 </svg>

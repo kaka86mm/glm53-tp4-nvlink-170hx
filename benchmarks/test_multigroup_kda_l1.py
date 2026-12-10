@@ -1,8 +1,10 @@
-import sys, time
+import os, sys, time
 import torch
 from vllm.model_executor.layers.mamba.mamba_utils import is_conv_state_dim_first
 
-sys.path.insert(0, "/nvlink-overlays")
+_REPO_OVERLAYS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "overlays"))
+if os.path.isdir(_REPO_OVERLAYS) and _REPO_OVERLAYS not in sys.path:
+    sys.path.insert(0, _REPO_OVERLAYS)
 import recover as rec
 
 torch.manual_seed(123)

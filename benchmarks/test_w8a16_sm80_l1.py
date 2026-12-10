@@ -12,9 +12,11 @@ import torch.nn.functional as F
 
 os.environ["GLM5_DECODE_W8A16"] = "1"
 os.environ["VLLM_THIN_GEMM"] = "1"
-os.environ["RECIPE_CACHE_ROOT"] = "/cache"
+os.environ.setdefault("RECIPE_CACHE_ROOT", "/cache")
 
-sys.path.insert(0, "/overlays")
+_REPO_OVERLAYS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "overlays"))
+if os.path.isdir(_REPO_OVERLAYS) and _REPO_OVERLAYS not in sys.path:
+    sys.path.insert(0, _REPO_OVERLAYS)
 import w8a16_sm80_ops as w8ops
 from vllm.sm80.kernels.thin_gemm import thin_gemm_v74 as tg74
 

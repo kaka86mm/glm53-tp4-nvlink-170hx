@@ -101,7 +101,7 @@
   <text x="535" y="464" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">5.58x</text>
 
   <rect x="56" y="502" width="514" height="30" rx="8" fill="#0b1325" stroke="#1e293b"/>
-  <text x="313" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12">230W 功耗墙热力学屋顶线（~22 mJ/tok）· 19.06M 宿主池（36.4×）· 50/50 NUMA 交错</text>
+  <text x="313" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="11.4">230W 功耗墙热力学屋顶线（~22 mJ/tok）· 19.06M 宿主池（36.4×）· 50/50 NUMA 交错</text>
 
   <!-- RIGHT PANEL -->
   <rect x="610" y="112" width="554" height="438" rx="14" fill="url(#cardGrad)" stroke="#263248" stroke-width="1.2"/>
@@ -164,5 +164,5 @@
   <text x="1110" y="478" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700">MAX=32</text>
 
   <rect x="630" y="502" width="514" height="30" rx="8" fill="#0b1325" stroke="#1e293b"/>
-  <text x="887" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12">DFlash2 接受率 0.548（均值 2.93）· 1500t 长文 212.5 t/s · M4 4/4 + L2 3/3 + 7-Filler 全过</text>
+  <text x="887" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="11.4">DFlash2 接受率 0.548（均值 2.93）· 1500t 长文 212.5 t/s · M4 4/4 + L2 3/3 + 7-Filler 全过</text>
 </svg>

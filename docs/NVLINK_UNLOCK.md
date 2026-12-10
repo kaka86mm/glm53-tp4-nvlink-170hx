@@ -39,6 +39,9 @@ Active strictly when `devId == 0x20C2 || devId == 0x2082` and `OPT_NVLINK_DISABL
 
 ### Applying & Building
 
+> [!NOTE]
+> **Patch Stacking Order**: `patches/cmp170hx-nvlink-vbios-override.patch` layers on top of the **`cmpunlocker` (`615.71.09`)** open-kernel patch series (it gates on `cmpunlocker`'s `_kgspSec2PostblTimingEnabled(pGpu)` CMP 170HX `devId 0x20C2/0x2082` helper). If porting standalone onto a vanilla `open-gpu-kernel-modules` tree without `cmpunlocker`, replace that check with an explicit PCI Device ID guard for `0x20C2` / `0x2082`.
+
 Apply [`patches/cmp170hx-nvlink-vbios-override.patch`](../patches/cmp170hx-nvlink-vbios-override.patch) inside your `cmpunlocker` / NVIDIA open-gpu-kernel-modules (`615.71.09`) driver tree, build & install `nvidia.ko`, run `sudo depmod -a`, and reboot.
 
 Expected `dmesg` confirmation on all 4 cards:

@@ -32,7 +32,7 @@
   <text x="36" y="65" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="13">6x P3651 Bridges (851 GB/s Agg. P2P, 48/48 @ 25 GB/s) · 4x PCIe Gen3 x16 (pcie_aspm=off) · HierNv12 v6 + TBO v3 + 200 GiB NUMA-Interleaved Host KV</text>
 
   <!-- Client Bar -->
-  <rect x="300" y="82" width="600" height="38" rx="10" fill="#172554" stroke="#38bdf8" stroke-opacity="0.55"/>
+  <rect x="260" y="82" width="680" height="38" rx="10" fill="#172554" stroke="#38bdf8" stroke-opacity="0.55"/>
   <text x="600" y="106" text-anchor="middle" fill="#bae6fd" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Clients / LiteLLM -&gt; http://127.0.0.1:8000/v1 (524K ctx · 16x4MP Vision · Tools · Reasoning)</text>
   <line x1="600" y1="120" x2="600" y2="136" stroke="#38bdf8" stroke-width="2"/>
   <polygon points="600,140 594,131 606,131" fill="#38bdf8"/>
@@ -62,9 +62,9 @@
 
   <rect x="52" y="276" width="432" height="78" rx="9" fill="#0b1325" stroke="#263248"/>
   <text x="64" y="296" fill="#a78bfa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12" font-weight="700">Zero-Spill SM80 Kernel Suite (All 4 Ranks Symmetric)</text>
-  <text x="64" y="314" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.8">· Decode: w8a16_sm80_ops (16/16 0-spill, 4.06G reclaimed) + mHC+cvec</text>
-  <text x="64" y="331" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.8">· Prefill: TBO v3 (MB0/MB1) + W8A8 + kda_onorm_sig_int8 (10.5x)</text>
-  <text x="64" y="347" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.8">· State: hisparse_resolve_v2 (46 reg, 7.4x) + MultiGroupKDA (68-&gt;4)</text>
+  <text x="64" y="314" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8">· Decode: w8a16_sm80 (16/16 0-spill, 4.06G reclaim) + mHC</text>
+  <text x="64" y="331" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8">· Prefill: TBO v3 (MB0/MB1) + W8A8 + kda_onorm (10.5x)</text>
+  <text x="64" y="347" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8">· State: hisparse_v2 (46 reg, 7.4x) + MultiGroupKDA (68-&gt;4)</text>
 
   <!-- Socket 1 Island -->
   <rect x="700" y="142" width="464" height="224" rx="14" fill="url(#cardGrad)" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
@@ -91,9 +91,9 @@
 
   <rect x="716" y="276" width="432" height="78" rx="9" fill="#0b1325" stroke="#263248"/>
   <text x="728" y="296" fill="#fbbf24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12" font-weight="700">GPU HiSparse HMA Pool &amp; Speculative Engine (Per Rank)</text>
-  <text x="728" y="314" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.8">· 25.5 GiB GPU HMA (11,593 blks @ 2304) · 18,432-row Hot Buffer</text>
-  <text x="728" y="331" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.8">· DFlash2 k=7 (by_load=[7,5,3]) · accept_rate=0.548 · MAX_SEQS=32</text>
-  <text x="728" y="347" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="10.8">· Triton KDA Ckpt Export (20.7x @ 48K) · Chunked &lt;=4-row Host LRU</text>
+  <text x="728" y="314" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8">· 25.5 GiB GPU HMA (11,593 blks @ 2304) · 18,432 Hot Buf</text>
+  <text x="728" y="331" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8">· DFlash2 k=7 ([7,5,3]) · accept=0.548 · MAX_SEQS=32</text>
+  <text x="728" y="347" fill="#cbd5e1" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="9.8">· Triton KDA Ckpt (20.7x @ 48K) · &lt;=4-row Host LRU</text>
 
   <!-- Center Cross-Socket HierNv12 Bridge -->
   <rect x="518" y="192" width="164" height="120" rx="11" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5"/>

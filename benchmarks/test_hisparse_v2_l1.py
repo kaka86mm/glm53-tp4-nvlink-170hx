@@ -1,5 +1,7 @@
-import sys, time
-sys.path.insert(0, "/nvlink-overlays")
+import os, sys, time
+_REPO_OVERLAYS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "overlays"))
+if os.path.isdir(_REPO_OVERLAYS) and _REPO_OVERLAYS not in sys.path:
+    sys.path.insert(0, _REPO_OVERLAYS)
 import torch
 import vllm._custom_ops  # registers _C_cache_ops
 import hisparse_fast_ops as fast_ops

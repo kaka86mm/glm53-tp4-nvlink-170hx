@@ -65,6 +65,7 @@ if command -v nvidia-smi >/dev/null 2>&1; then
     if [ "${width:-0}" -lt 16 ]; then
       non_x16=$((non_x16 + 1))
     fi
+    name=$(echo "$name" | sed 's/^[[:space:]]*//')
     echo "         GPU${idx}: ${name} | ${mem} MiB | power.limit=${pwr} W | PCIe Gen${gen} x${width}"
   done <<< "$gpu_csv"
 
@@ -100,7 +101,7 @@ if command -v nvidia-smi >/dev/null 2>&1; then
   fi
 
   topo=$(nvidia-smi topo -m 2>/dev/null || true)
-  nv12_pairs=$(printf '%s\n' "$topo" | grep -o 'NV12' | wc -l | tr -d ' ')
+  nv12_pairs=$( (printf '%s\n' "$topo" | grep -o 'NV12' || true) | wc -l | tr -d ' ')
   if [ "${nv12_pairs:-0}" -ge 4 ]; then
     ok "nvidia-smi topo -m confirms dual NV12 topology (GPU 0<->1, GPU 2<->3)"
   else
@@ -193,6 +194,13 @@ if [ -n "$RECIPE_DIR" ]; then
       ok "Recipe start.sh already patched with NUMA interleave + 34 Exp 13 overlays"
     else
       warn "Recipe start.sh not yet patched (run ./ops/apply-to-recipe.sh $RECIPE_DIR)"
+    fi
+    if [ -f "$RECIPE_DIR/smoke.sh" ]; then
+      if grep -qE 'GPU \(\\\+ host \)\?KV cache size' "$RECIPE_DIR/smoke.sh"; then
+        ok "Recipe smoke.sh patched for HiSparse GPU + host KV log line"
+      else
+        warn "Recipe smoke.sh not yet patched for HiSparse KV line (re-run ./ops/apply-to-recipe.sh $RECIPE_DIR)"
+      fi
     fi
   else
     fail "Recipe start.sh not found at $RECIPE_DIR/start.sh"

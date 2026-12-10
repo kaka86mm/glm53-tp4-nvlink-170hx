@@ -2,6 +2,12 @@
 
 All notable changes to **`glm53-tp4-nvlink-170hx`** are documented in this file.
 
+## [`v0.1.1`](https://github.com/kaka86mm/glm53-tp4-nvlink-170hx/compare/v0.1.0...v0.1.1) (2026-12-11) — Post-Publish Review Fixes
+
+- **ops (`apply-to-recipe.sh`, `check-prereqs.sh`)**: Patch recipe `smoke.sh` KV regex (`GPU (\+ host )?KV cache size`) alongside `start.sh` so `./start.sh smoke` displays the HiSparse `11.23M` KV line; harden `check-prereqs.sh` CSV trimming and `pipefail` guards.
+- **benchmarks (`test_*_l1.py`, `verify_m4_gates.py`)**: Replace container-only `/overlays` and `/nvlink-overlays` `sys.path` entries with repo-relative `../overlays` auto-discovery; move `argparse` in `verify_m4_gates.py` ahead of API calls so `--help` exits cleanly; document exact `docker run` L1 container invocation in EN/ZH READMEs.
+- **assets & docs (`assets/glm53/*.svg`, `docs/NVLINK_UNLOCK*.md`)**: Fix text overflow in `architecture.svg` inner cards and tighten header/footer margins in `bench-en.svg` and `bench-zh.svg` (visually verified via rasterized previews); explicitly document `patches/cmp170hx-nvlink-vbios-override.patch` stacking on top of `cmpunlocker` (`615.71.09`).
+
 ## [`v0.1.0`](https://github.com/kaka86mm/glm53-tp4-nvlink-170hx/releases/tag/v0.1.0) (2026-12-10) — Exp 13 Hardened Production Release
 
 Initial standalone public release of the **4× NVIDIA CMP 170HX Dual-NV12 TP=4** serving stack for **GLM-5.3-Flash (`320B MoE · W4A16 + DFlash2 k=7 · 524K context · 16×4MP vision`)** at the `230.00 W` power cap:

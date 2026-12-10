@@ -77,15 +77,15 @@ start_sh, overlays_dir, cvec_path = sys.argv[1], sys.argv[2], sys.argv[3]
 src = open(start_sh, "r", encoding="utf-8").read()
 
 # 1. Ensure CUDA_DEVICE_ORDER is in CONTAINER_KEYS
-if 'CONTAINER_KEYS="CUDA_DEVICE_ORDER ' not in src:
+if 'CUDA_DEVICE_ORDER' not in src:
     src2, n = re.subn(
-        r'^CONTAINER_KEYS="P2P ',
-        'CONTAINER_KEYS="CUDA_DEVICE_ORDER P2P ',
+        r'^CONTAINER_KEYS="',
+        'CONTAINER_KEYS="CUDA_DEVICE_ORDER ',
         src,
         count=1,
         flags=re.M,
     )
-    if n == 0 and "CUDA_DEVICE_ORDER" not in src:
+    if n == 0:
         raise SystemExit("ERROR: Could not locate CONTAINER_KEYS in start.sh")
     src = src2
 
@@ -185,6 +185,26 @@ print(f"[apply] Patched {start_sh} with {len(mounts)} overlays + NUMA interleave
 PYEOF
 
 chmod +x "$START_SH"
+
+# Also patch smoke.sh so `./start.sh smoke` prints "GPU + host KV cache size"
+SMOKE_SH="$RECIPE_DIR/smoke.sh"
+if [ -f "$SMOKE_SH" ]; then
+  if grep -q 'grep -h "GPU KV cache size"' "$SMOKE_SH"; then
+    cp -a "$SMOKE_SH" "${SMOKE_SH}.bak-${TS}"
+    python3 - "$SMOKE_SH" <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p, "r", encoding="utf-8").read()
+s = s.replace(
+    'grep -h "GPU KV cache size"',
+    'grep -hE "GPU (\\+ host )?KV cache size"',
+)
+open(p, "w", encoding="utf-8").write(s)
+PYEOF
+    chmod +x "$SMOKE_SH"
+    echo "[apply] Patched $SMOKE_SH for HiSparse GPU + host KV cache line"
+  fi
+fi
 
 # Clear stale vLLM P2P cache so freshly unlocked NVLink links are discovered
 if [ -d "$RECIPE_DIR/cache/.cache/vllm" ]; then

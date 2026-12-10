@@ -1,0 +1,306 @@
+--- a/src/nvidia/generated/g_kernel_gsp_nvoc.h
++++ b/src/nvidia/generated/g_kernel_gsp_nvoc.h
+@@ -574,6 +574,10 @@
+     MEMORY_DESCRIPTOR *pGspUCodeRadix3Descriptor;
+     NvU8 *pStockSignatureData;
+     NvU64 stockSignatureSize;
++    MEMORY_DESCRIPTOR *pCmpVbiosOverrideMD;
++    NvP64 pCmpVbiosOverrideCpuVa;
++    NvP64 pCmpVbiosOverridePriv;
++    NvU32 cmpVbiosOverrideSize;
+     MEMORY_DESCRIPTOR *pSignatureMemdesc;
+     NvU32 regTableSize;
+     PACKED_REGISTRY_TABLE *pRegTable;
+--- a/src/nvidia/src/kernel/gpu/gsp/kernel_gsp.c
++++ b/src/nvidia/src/kernel/gpu/gsp/kernel_gsp.c
+@@ -4577,6 +4577,226 @@
+     return status;
+ }
+ 
++static void
++_kgspFreeCmpNvlinkVbiosOverride(OBJGPU *pGpu, KernelGsp *pKernelGsp)
++{
++    if (pKernelGsp->pCmpVbiosOverrideCpuVa != NvP64_NULL &&
++        pKernelGsp->pCmpVbiosOverrideMD != NULL)
++    {
++        memdescUnmap(pKernelGsp->pCmpVbiosOverrideMD,
++                     NV_TRUE,
++                     pKernelGsp->pCmpVbiosOverrideCpuVa,
++                     pKernelGsp->pCmpVbiosOverridePriv);
++        pKernelGsp->pCmpVbiosOverrideCpuVa = NvP64_NULL;
++        pKernelGsp->pCmpVbiosOverridePriv = NvP64_NULL;
++    }
++
++    if (pKernelGsp->pCmpVbiosOverrideMD != NULL)
++    {
++        memdescFree(pKernelGsp->pCmpVbiosOverrideMD);
++        memdescDestroy(pKernelGsp->pCmpVbiosOverrideMD);
++        pKernelGsp->pCmpVbiosOverrideMD = NULL;
++    }
++
++    pKernelGsp->cmpVbiosOverrideSize = 0;
++}
++
++static void
++_kgspPrepareCmpNvlinkVbiosOverride(OBJGPU *pGpu, KernelGsp *pKernelGsp, KernelGspVbiosImg *pVbiosImg)
++{
++    NV_STATUS status;
++    NvU32 fuseDis;
++    NvU32 pciBlock, baseImgLen, bitOff, i;
++    NvU32 hdrSize, tokSize, tokCnt;
++    NvU32 nvlPtr = 0;
++    NvU32 ver, nvlHdrSz, baseEntSz, baseEntCnt, linkEntSz, linkCnt, entriesOff;
++    NvU64 allocSize;
++    NvU8 *pSrc, *pDst;
++    NvU32 cleared = 0;
++    NvU8 csum = 0;
++
++    if (!_kgspSec2PostblTimingEnabled(pGpu))
++        return;
++
++    fuseDis = GPU_REG_RD32(pGpu, 0x00820684U);
++    if (fuseDis != 0U)
++    {
++        NV_PRINTF(LEVEL_ERROR,
++                  "CMP_NVLINK: OPT_NVLINK_DISABLE=0x%x (fused off), skipping VBIOS override\n",
++                  fuseDis);
++        return;
++    }
++
++    if (pVbiosImg == NULL || pVbiosImg->pImage == NULL ||
++        pVbiosImg->biosSize < 0x200U || pVbiosImg->biosSize > 0x100000U)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: invalid VBIOS image for override\n");
++        return;
++    }
++
++    pSrc = pVbiosImg->pImage;
++    if (pSrc[0] != 0x55U || pSrc[1] != 0xAAU)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: VBIOS does not start with 55 AA (0x%02x 0x%02x)\n",
++                  pSrc[0], pSrc[1]);
++        return;
++    }
++
++    pciBlock = (NvU32)pSrc[0x18] | ((NvU32)pSrc[0x19] << 8);
++    if (pciBlock + 24U > pVbiosImg->biosSize ||
++        pSrc[pciBlock] != 'P' || pSrc[pciBlock + 1] != 'C' ||
++        pSrc[pciBlock + 2] != 'I' || pSrc[pciBlock + 3] != 'R')
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: missing PCIR header at 0x%x\n", pciBlock);
++        return;
++    }
++
++    baseImgLen = ((NvU32)pSrc[pciBlock + 16] | ((NvU32)pSrc[pciBlock + 17] << 8)) * 512U;
++    if (baseImgLen < 0x200U || baseImgLen > pVbiosImg->biosSize)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: invalid baseImgLen=0x%x (biosSize=0x%x)\n",
++                  baseImgLen, pVbiosImg->biosSize);
++        return;
++    }
++
++    // Locate BIT signature: FF B8 'B' 'I' 'T' 00
++    bitOff = 0;
++    for (i = 0; i + 12U <= baseImgLen; i++)
++    {
++        if (pSrc[i] == 0xFFU && pSrc[i + 1] == 0xB8U &&
++            pSrc[i + 2] == 'B' && pSrc[i + 3] == 'I' &&
++            pSrc[i + 4] == 'T' && pSrc[i + 5] == 0x00U)
++        {
++            bitOff = i;
++            break;
++        }
++    }
++    if (bitOff == 0)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: BIT header not found\n");
++        return;
++    }
++
++    hdrSize = pSrc[bitOff + 8];
++    tokSize = pSrc[bitOff + 9];
++    tokCnt  = pSrc[bitOff + 10];
++    if (tokSize < 6U || bitOff + hdrSize + tokCnt * tokSize > baseImgLen)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: invalid BIT table geometry\n");
++        return;
++    }
++
++    for (i = 0; i < tokCnt; i++)
++    {
++        NvU32 toff = bitOff + hdrSize + i * tokSize;
++        NvU8  tid  = pSrc[toff];
++        NvU16 dsz  = (NvU16)pSrc[toff + 2] | ((NvU16)pSrc[toff + 3] << 8);
++        NvU16 dptr = (NvU16)pSrc[toff + 4] | ((NvU16)pSrc[toff + 5] << 8);
++        if (tid == 0x49U /* BIT_TOKEN_NVINIT_PTRS */ && dsz >= 30U &&
++            (NvU32)dptr + 30U <= baseImgLen)
++        {
++            nvlPtr = (NvU32)pSrc[dptr + 28] | ((NvU32)pSrc[dptr + 29] << 8);
++            break;
++        }
++    }
++
++    if (nvlPtr == 0 || nvlPtr + 8U > baseImgLen)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: NvlinkConfigDataPtr not found (0x%x)\n", nvlPtr);
++        return;
++    }
++
++    ver        = pSrc[nvlPtr + 0];
++    nvlHdrSz   = pSrc[nvlPtr + 1];
++    baseEntSz  = pSrc[nvlPtr + 2];
++    baseEntCnt = pSrc[nvlPtr + 3];
++    linkEntSz  = pSrc[nvlPtr + 4];
++    linkCnt    = pSrc[nvlPtr + 5];
++    entriesOff = nvlPtr + nvlHdrSz + baseEntSz * baseEntCnt;
++
++    if (ver != 2U || nvlHdrSz < 8U || linkEntSz < 7U || linkCnt == 0U || linkCnt > 16U ||
++        entriesOff + linkCnt * linkEntSz > baseImgLen)
++    {
++        NV_PRINTF(LEVEL_ERROR,
++                  "CMP_NVLINK: unexpected NVLINK_CONFIG_DATA hdr ver=%u hdr=%u lsz=%u lcnt=%u\n",
++                  ver, nvlHdrSz, linkEntSz, linkCnt);
++        return;
++    }
++
++    _kgspFreeCmpNvlinkVbiosOverride(pGpu, pKernelGsp);
++
++    allocSize = RM_ALIGN_UP(pVbiosImg->biosSize, RM_PAGE_SIZE);
++    status = memdescCreate(&pKernelGsp->pCmpVbiosOverrideMD,
++                           pGpu,
++                           allocSize,
++                           RM_PAGE_SIZE,
++                           NV_TRUE,
++                           ADDR_SYSMEM,
++                           NV_MEMORY_UNCACHED,
++                           MEMDESC_FLAGS_ALLOC_IN_UNPROTECTED_MEMORY);
++    if (status != NV_OK)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: memdescCreate failed: 0x%x\n", status);
++        return;
++    }
++
++    memdescTagAlloc(status, NV_FB_ALLOC_RM_INTERNAL_OWNER_UNNAMED_TAG_14,
++                    pKernelGsp->pCmpVbiosOverrideMD);
++    if (status != NV_OK)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: memdescTagAlloc(0x%llx) failed: 0x%x\n",
++                  allocSize, status);
++        _kgspFreeCmpNvlinkVbiosOverride(pGpu, pKernelGsp);
++        return;
++    }
++
++    status = memdescMap(pKernelGsp->pCmpVbiosOverrideMD, 0, allocSize,
++                        NV_TRUE, NV_PROTECT_READ_WRITE,
++                        &pKernelGsp->pCmpVbiosOverrideCpuVa,
++                        &pKernelGsp->pCmpVbiosOverridePriv);
++    if (status != NV_OK)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: memdescMap failed: 0x%x\n", status);
++        _kgspFreeCmpNvlinkVbiosOverride(pGpu, pKernelGsp);
++        return;
++    }
++
++    pDst = (NvU8 *)NvP64_VALUE(pKernelGsp->pCmpVbiosOverrideCpuVa);
++    portMemSet(pDst, 0, allocSize);
++    portMemCopy(pDst, pVbiosImg->biosSize, pSrc, pVbiosImg->biosSize);
++
++    for (i = 0; i < linkCnt; i++)
++    {
++        NvU32 off = entriesOff + i * linkEntSz;
++        if (pDst[off] & 0x01U)
++        {
++            pDst[off] &= (NvU8)(~0x01U);
++            cleared++;
++        }
++    }
++
++    // Preserve 8-bit PCI ROM checksum over [0, baseImgLen)
++    pDst[baseImgLen - 1] = (NvU8)(pDst[baseImgLen - 1] + (NvU8)cleared);
++    for (i = 0; i < baseImgLen; i++)
++    {
++        csum = (NvU8)(csum + pDst[i]);
++    }
++
++    if (csum != 0U)
++    {
++        NV_PRINTF(LEVEL_ERROR, "CMP_NVLINK: base ROM checksum mismatch 0x%02x, aborting override\n", csum);
++        _kgspFreeCmpNvlinkVbiosOverride(pGpu, pKernelGsp);
++        return;
++    }
++
++    pKernelGsp->cmpVbiosOverrideSize = pVbiosImg->biosSize;
++
++    NV_PRINTF(LEVEL_ERROR,
++              "CMP_NVLINK: VBIOS override armed pa=0x%llx size=0x%x baseLen=0x%x nvlOff=0x%x cleared=%u/%u csum=0x%02x\n",
++              (NvU64)memdescGetPhysAddr(pKernelGsp->pCmpVbiosOverrideMD, AT_GPU, 0),
++              pKernelGsp->cmpVbiosOverrideSize, baseImgLen, nvlPtr, cleared, linkCnt, csum);
++}
++
+ static void kgspFreeRmStateMonitorBuffer(OBJGPU *pGpu, KernelGsp *pKernelGsp)
+ {
+     if (pKernelGsp->pRmStateMonitorBuffer != NULL)
+@@ -6252,6 +6472,7 @@
+             // Got a VBIOS image, now parse it for FWSEC.
+             status = kgspParseFwsecUcodeFromVbiosImg(pGpu, pKernelGsp, pVbiosImg,
+                                                      &pKernelGsp->pFwsecUcode, &vbiosVersionCombined);
++            _kgspPrepareCmpNvlinkVbiosOverride(pGpu, pKernelGsp, pVbiosImg);
+             kgspFreeVbiosImg(pVbiosImg);
+ 
+             if (vbiosVersionCombined > 0)
+@@ -6680,6 +6901,7 @@
+     kgspFreeRatsCrashBuffer(pGpu, pKernelGsp);
+ 
+     kgspFreeRmStateMonitorBuffer(pGpu, pKernelGsp);
++    _kgspFreeCmpNvlinkVbiosOverride(pGpu, pKernelGsp);
+ 
+     kgspFreeSuspendResumeData_HAL(pGpu, pKernelGsp);
+ }
+@@ -6912,6 +7134,15 @@
+         pGspArgs->bindataArgs.radix3 = memdescGetPhysAddr(pKernelGsp->pExternalBindata, AT_GPU, 0);
+         pGspArgs->bindataArgs.size = pKernelGsp->externalBindataSize;
+     }
++
++    if (pKernelGsp->pCmpVbiosOverrideMD != NULL && pKernelGsp->cmpVbiosOverrideSize > 0U)
++    {
++        pGspArgs->vbiosOverrideArgs.pa   = memdescGetPhysAddr(pKernelGsp->pCmpVbiosOverrideMD, AT_GPU, 0);
++        pGspArgs->vbiosOverrideArgs.size = pKernelGsp->cmpVbiosOverrideSize;
++        NV_PRINTF(LEVEL_ERROR,
++                  "CMP_NVLINK: passing vbiosOverrideArgs pa=0x%llx size=0x%llx\n",
++                  pGspArgs->vbiosOverrideArgs.pa, pGspArgs->vbiosOverrideArgs.size);
++    }
+ }
+ 
+ /*!
+--- a/src/nvidia/src/kernel/gpu/nvlink/kernel_nvlinkstate.c
++++ b/src/nvidia/src/kernel/gpu/nvlink/kernel_nvlinkstate.c
+@@ -428,6 +428,15 @@
+         goto knvlinkStateLoad_end;
+     }
+ 
++    NV_PRINTF(LEVEL_ERROR,
++              "CMP_NVLINK: pre-filter ioctrlMask=0x%x discovered=0x%llx vbiosDis=0x%llx initDis=0x%x trainAtLoad=%u safeAtLoad=%u\n",
++              pKernelNvlink->ioctrlMask,
++              KNVLINK_BITVECTOR_TO_MASK(pKernelNvlink, discoveredLinks, 64),
++              KNVLINK_BITVECTOR_TO_MASK(pKernelNvlink, vbiosDisabledLinkMask, 64),
++              pKernelNvlink->initDisabledLinksMask,
++              pKernelNvlink->bEnableTrainingAtLoad,
++              pKernelNvlink->bEnableSafeModeAtLoad);
++
+     // Filter discovered links against disabled links (vbios or regkey)
+     status = _knvlinkFilterDiscoveredLinks(pGpu, pKernelNvlink);
+     if (status != NV_OK)
+@@ -609,6 +618,13 @@
+             "Failed to perform pre-topology setup on mask of enabled links\n");
+         return status;
+     }
++    NV_PRINTF(LEVEL_ERROR,
++              "CMP_NVLINK: ENABLE_LINKS OK enabled=0x%llx connected=0x%llx bridged=0x%x init=0x%x ali=%u\n",
++              KNVLINK_BITVECTOR_TO_MASK(pKernelNvlink, enabledLinks, 64),
++              KNVLINK_BITVECTOR_TO_MASK(pKernelNvlink, connectedLinksMask, 64),
++              pKernelNvlink->bridgedLinks,
++              pKernelNvlink->initializedLinks,
++              pKernelNvlink->bEnableAli);
+ 
+     //
+     // Check for NVSwitch proxy presence and update the RM state accordingly. If

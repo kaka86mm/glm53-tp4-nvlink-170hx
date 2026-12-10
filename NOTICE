@@ -1,0 +1,31 @@
+glm53-tp4-nvlink-170hx
+Copyright 2026 kaka86mm
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It contains production overlay modules, custom sm_80 CUDA/Triton/Gluon kernels,
+host-side deployment scripts, benchmarks, and a Linux kernel driver patch built
+on top of the following upstream open-source projects:
+
+1. vLLM (https://github.com/vllm-project/vllm) — Apache License 2.0.
+   The Python modules under overlays/ modify and extend vLLM's GLM-5.3-Flash,
+   sm_80 Ampere, HiSparse, RecoverSSM, and distributed collective subsystems.
+
+2. Morrowmake/glm53-flash-cmp170hx-recipe & ghcr.io/morrowmake/vllm-cmp170hx
+   (https://github.com/Morrowmake/glm53-flash-cmp170hx-recipe) — base container
+   image, sm_80 thin_gemm/mHC/KDA/Marlin foundation, and launch recipe.
+
+3. canoziia/vllm-sm80 (https://github.com/canoziia/vllm-sm80) — Apache License 2.0.
+   Inspired the Exp 11 HiSparse residency, eager_host_mirror, and multi-group
+   RecoverSSM optimization architecture adapted and extended here for Dual-NV12 TP=4.
+
+4. NVIDIA Open GPU Kernel Modules & cmpunlocker
+   (https://github.com/NVIDIA/open-gpu-kernel-modules) — Dual MIT/GPLv2.
+   patches/cmp170hx-nvlink-vbios-override.patch targets NVIDIA open kernel
+   module GSP initialization code and is dual-licensed MIT/GPLv2 to match
+   upstream open-gpu-kernel-modules.
+
+5. Model Weights (not redistributed in this repository; retain original licenses):
+   - zai-org / GLM-5.3-Flash
+   - canada-quant/GLM-5.3-Flash-W4A16-MTP
+   - incoai/GLM-5.3-Flash-DFlash2

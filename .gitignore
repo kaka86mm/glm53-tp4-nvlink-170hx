@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.o
+*.out
+.DS_Store
+.env
+*.bak-*
+bench_*.json
+glm53_*.json

@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="100%" role="img" aria-label="GLM-5.3-Flash Dual-NV12 TP=4 Benchmark Comparison (English)">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b101b"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#0d1322"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+    <linearGradient id="indigoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#161f33" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="15%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="88%" cy="20%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.7" stroke-opacity="0.5"/>
+    </pattern>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="580" rx="18" fill="url(#bgGrad)"/>
+  <rect x="0" y="0" width="1200" height="580" rx="18" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="580" rx="18" fill="url(#glowLeft)"/>
+  <rect x="0" y="0" width="1200" height="580" rx="18" fill="url(#glowRight)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="578.5" rx="17.5" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <text x="36" y="44" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="22" font-weight="700">Measured Performance — Pre-NVLink PP=4 Baseline vs Dual-NV12 TP=4 (Exp 13)</text>
+  <text x="36" y="68" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="13.5">4x NVIDIA CMP 170HX (80 GiB HBM2e, 230W Cap, 4x PCIe Gen3 x16) · 48/48 NVLink 3.0 · 200 GiB NUMA Host KV · DFlash2 k=7</text>
+
+  <rect x="36" y="84" width="14" height="10" rx="2" fill="#475569"/>
+  <text x="58" y="93" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12.5">Baseline (Pre-NVLink PP=4 W4A16; Exp 9o GPU-Only for KV)</text>
+  <rect x="460" y="84" width="14" height="10" rx="2" fill="url(#tealGrad)"/>
+  <text x="482" y="93" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Exp 13 Production (Dual-NV12 TP=4 + TBO v3 + HiSparse 11.23M KV + Zero-Spill W8A16)</text>
+
+  <!-- LEFT PANEL: Cold Prefill & Active KV Capacity -->
+  <rect x="36" y="112" width="554" height="438" rx="14" fill="url(#cardGrad)" stroke="#263248" stroke-width="1.2"/>
+  <text x="58" y="144" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700">Cold Prefill (tok/s) &amp; Active KV Capacity (@ 524K)</text>
+
+  <!-- Row 1: 24K Cold Prefill -->
+  <text x="58" y="182" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="14" font-weight="600">24K Cold Prefill (27.2K tok)</text>
+  <text x="566" y="182" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">3.21s -&gt; 2.632s</text>
+  <rect x="58" y="191" width="330" height="14" rx="4" fill="#0b1220"/>
+  <rect x="58" y="191" width="259" height="14" rx="4" fill="#475569"/>
+  <text x="325" y="202" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">8,492 t/s</text>
+  <rect x="58" y="210" width="330" height="20" rx="5" fill="#0b1220"/>
+  <rect x="58" y="210" width="316" height="20" rx="5" fill="url(#tealGrad)"/>
+  <text x="382" y="225" fill="#34d399" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">10,350 t/s</text>
+  <rect x="504" y="208" width="62" height="24" rx="6" fill="#064e3b" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="535" y="224" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">+21.9%</text>
+
+  <!-- Row 2: 48K Cold Prefill -->
+  <text x="58" y="262" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="14" font-weight="600">48K Cold Prefill (54.4K tok)</text>
+  <text x="566" y="262" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">5.92s -&gt; 5.297s</text>
+  <rect x="58" y="271" width="330" height="14" rx="4" fill="#0b1220"/>
+  <rect x="58" y="271" width="281" height="14" rx="4" fill="#475569"/>
+  <text x="347" y="282" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">9,194 t/s</text>
+  <rect x="58" y="290" width="330" height="20" rx="5" fill="#0b1220"/>
+  <rect x="58" y="290" width="314" height="20" rx="5" fill="url(#tealGrad)"/>
+  <text x="380" y="305" fill="#34d399" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">10,277 t/s</text>
+  <rect x="504" y="288" width="62" height="24" rx="6" fill="#064e3b" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="535" y="304" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">+11.8%</text>
+
+  <!-- Row 3: 405K Canary Cold Prefill -->
+  <text x="58" y="342" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="14" font-weight="600">405K Cold Prefill (HiSparse Canary)</text>
+  <text x="566" y="342" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">48.96s -&gt; 46.68s</text>
+  <rect x="58" y="351" width="330" height="14" rx="4" fill="#0b1220"/>
+  <rect x="58" y="351" width="253" height="14" rx="4" fill="#475569"/>
+  <text x="319" y="362" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">8,279 (Exp 11)</text>
+  <rect x="58" y="370" width="330" height="20" rx="5" fill="#0b1220"/>
+  <rect x="58" y="370" width="265" height="20" rx="5" fill="url(#tealGrad)"/>
+  <text x="331" y="385" fill="#34d399" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">8,679 t/s</text>
+  <rect x="504" y="368" width="62" height="24" rx="6" fill="#064e3b" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="535" y="384" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">+4.8%</text>
+
+  <!-- Row 4: Active BF16 KV Pool -->
+  <text x="58" y="422" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="14" font-weight="600">Active BF16 KV Pool (@ 524K ctx)</text>
+  <text x="566" y="422" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">3.84x -&gt; 21.43x</text>
+  <rect x="58" y="431" width="330" height="14" rx="4" fill="#0b1220"/>
+  <rect x="58" y="431" width="56" height="14" rx="4" fill="#475569"/>
+  <text x="122" y="442" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5">2.02M (Exp 9o GPU)</text>
+  <rect x="58" y="450" width="330" height="20" rx="5" fill="#0b1220"/>
+  <rect x="58" y="450" width="315" height="20" rx="5" fill="url(#amberGrad)"/>
+  <text x="381" y="465" fill="#fbbf24" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">11.23M tok</text>
+  <rect x="504" y="448" width="62" height="24" rx="6" fill="#451a03" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="535" y="464" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">5.58x</text>
+
+  <rect x="56" y="502" width="514" height="30" rx="8" fill="#0b1325" stroke="#1e293b"/>
+  <text x="313" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12">230W Energy Roofline (~22 mJ/tok) · 19.06M Host KV (36.4x) · 50/50 NUMA Interleave</text>
+
+  <!-- RIGHT PANEL: 1-User & Concurrent Decode -->
+  <rect x="610" y="112" width="554" height="438" rx="14" fill="url(#cardGrad)" stroke="#263248" stroke-width="1.2"/>
+  <text x="632" y="144" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700">Interactive 1-User &amp; Concurrent Decode (tok/s · Higher is better)</text>
+
+  <!-- Row 1: 1u Struct -->
+  <text x="632" y="178" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">1u Struct (JSON, 400 tok)</text>
+  <text x="1140" y="178" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">213.3 -&gt; 460.9</text>
+  <rect x="632" y="186" width="320" height="12" rx="3" fill="#0b1220"/>
+  <rect x="632" y="186" width="142" height="12" rx="3" fill="#475569"/>
+  <rect x="632" y="201" width="320" height="17" rx="4" fill="#0b1220"/>
+  <rect x="632" y="201" width="307" height="17" rx="4" fill="url(#indigoGrad)"/>
+  <text x="948" y="214" fill="#38bdf8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">460.9 t/s</text>
+  <rect x="1080" y="197" width="60" height="23" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="1110" y="213" text-anchor="middle" fill="#bae6fd" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">2.16x</text>
+
+  <!-- Row 2: 1u Code -->
+  <text x="632" y="244" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">1u Code (Python, 400 tok)</text>
+  <text x="1140" y="244" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">108.8 -&gt; 356.5</text>
+  <rect x="632" y="252" width="320" height="12" rx="3" fill="#0b1220"/>
+  <rect x="632" y="252" width="73" height="12" rx="3" fill="#475569"/>
+  <rect x="632" y="267" width="320" height="17" rx="4" fill="#0b1220"/>
+  <rect x="632" y="267" width="238" height="17" rx="4" fill="url(#indigoGrad)"/>
+  <text x="879" y="280" fill="#38bdf8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">356.5 t/s</text>
+  <rect x="1080" y="263" width="60" height="23" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="1110" y="279" text-anchor="middle" fill="#bae6fd" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">3.28x</text>
+
+  <!-- Row 3: 1u Prose -->
+  <text x="632" y="310" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">1u Prose (ZH, 400 tok · +18.9% vs Exp 12)</text>
+  <text x="1140" y="310" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">63.4 -&gt; 184.4</text>
+  <rect x="632" y="318" width="320" height="12" rx="3" fill="#0b1220"/>
+  <rect x="632" y="318" width="42" height="12" rx="3" fill="#475569"/>
+  <rect x="632" y="333" width="320" height="17" rx="4" fill="#0b1220"/>
+  <rect x="632" y="333" width="123" height="17" rx="4" fill="url(#indigoGrad)"/>
+  <text x="764" y="346" fill="#38bdf8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">184.4 t/s</text>
+  <rect x="1080" y="329" width="60" height="23" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="1110" y="345" text-anchor="middle" fill="#bae6fd" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">2.91x</text>
+
+  <!-- Row 4: C=8 Mixed -->
+  <text x="632" y="376" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">C=8 Mixed Aggregate (3s+3c+2p · 4.65s)</text>
+  <text x="1140" y="376" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">366.5 -&gt; 688.5</text>
+  <rect x="632" y="384" width="320" height="12" rx="3" fill="#0b1220"/>
+  <rect x="632" y="384" width="160" height="12" rx="3" fill="#475569"/>
+  <rect x="632" y="399" width="320" height="17" rx="4" fill="#0b1220"/>
+  <rect x="632" y="399" width="301" height="17" rx="4" fill="url(#tealGrad)"/>
+  <text x="942" y="412" fill="#34d399" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">688.5 t/s</text>
+  <rect x="1080" y="395" width="60" height="23" rx="6" fill="#064e3b" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="1110" y="411" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">1.88x</text>
+
+  <!-- Row 5: C=32 Struct / Mixed -->
+  <text x="632" y="442" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">C=32 Aggregate (32x400 · Mixed / Struct)</text>
+  <text x="1140" y="442" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="12">1,239 / 1,944</text>
+  <rect x="632" y="450" width="320" height="12" rx="3" fill="#0b1220"/>
+  <rect x="632" y="450" width="198" height="12" rx="3" fill="#6366f1"/>
+  <text x="838" y="460" fill="#a5b4fc" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11">1,239.1 mixed</text>
+  <rect x="632" y="466" width="320" height="17" rx="4" fill="#0b1220"/>
+  <rect x="632" y="466" width="311" height="17" rx="4" fill="url(#amberGrad)"/>
+  <text x="952" y="479" fill="#fda4af" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">1,943.8 t/s</text>
+  <rect x="1080" y="462" width="60" height="23" rx="6" fill="#4c0519" stroke="#fb7185" stroke-opacity="0.6"/>
+  <text x="1110" y="478" text-anchor="middle" fill="#fecdd3" font-family="ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700">MAX=32</text>
+
+  <rect x="630" y="502" width="514" height="30" rx="8" fill="#0b1325" stroke="#1e293b"/>
+  <text x="887" y="521" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', Helvetica, Arial, sans-serif" font-size="12">DFlash2 accept=0.548 (len 2.93) · 1500t: 212.5 t/s · M4 4/4 + L2 3/3 + 7-Filler Spill PASS</text>
+</svg>
